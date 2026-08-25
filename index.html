@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Editorial · Comunicación</title>
+<style>
+:root{
+  --bg:#f3f0e7; --panel:#fbf9f2; --ink:#171713; --muted:#6b675e; --line:#cbc5b8;
+  --red:#a6291f; --orange:#c67f1b; --teal:#315e5d; --olive:#66743c; --plum:#6e4051;
+  --blue:#455f7c; --shadow:0 2px 0 rgba(23,23,19,.9); --radius:5px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{min-height:100vh;background-image:radial-gradient(rgba(23,23,19,.03) 1px,transparent 1px);background-size:4px 4px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:3px solid var(--ink)}
+.brand{max-width:1440px;margin:auto;padding:15px 22px 10px;display:flex;justify-content:space-between;gap:20px;align-items:end}
+.kicker,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+h1{margin:3px 0 0;font-family:Arial Narrow,Arial,sans-serif;text-transform:uppercase;font-size:28px;line-height:1}
+.today{font-size:11px;border:1px solid var(--ink);padding:6px 9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tabs{max-width:1440px;margin:auto;padding:0 22px;display:flex;gap:2px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 13px 9px;font-family:Arial Narrow,Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap;border-bottom:4px solid transparent}
+.tab.active{color:var(--ink);border-bottom-color:var(--red)}
+.app{max-width:1440px;margin:auto;padding:20px 22px 50px}
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.toolbar-left,.toolbar-right,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:var(--radius);padding:8px 13px;font-family:Arial Narrow,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.03em;box-shadow:var(--shadow)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.secondary{background:transparent;color:var(--ink)}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:none}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.btn.small{padding:5px 8px;font-size:10px}
+select,input,textarea{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:4px;padding:8px}
+select.filter{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:7px}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-family:Arial Narrow,Arial,sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.04em}
+.section-title:after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;gap:12px}
+.cards-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:var(--radius)}
+.stat .n{font-family:Arial Narrow,Arial,sans-serif;font-size:29px;font-weight:800}
+.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.panel{background:rgba(251,249,242,.72);border:1px solid var(--line);padding:14px;border-radius:var(--radius)}
+.two{display:grid;grid-template-columns:1.35fr .65fr;gap:14px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--ink);padding:10px 11px;border-radius:var(--radius);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.item-main{min-width:0;flex:1}
+.item-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);font-size:10px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;border:1px solid currentColor;padding:2px 5px;border-radius:3px;text-transform:uppercase}
+.empty{padding:20px;border:1px dashed var(--muted);color:var(--muted);text-align:center;font-style:italic;border-radius:var(--radius)}
+.alert{background:#fff4e1;border-left:5px solid var(--orange);padding:10px 12px;margin-bottom:8px;font-size:13px}
+.alert.danger{background:#f8e7e4;border-left-color:var(--red)}
+.quick-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.quick-add input{width:100%}
+.cal-nav,.week-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cal-label{font-family:Arial Narrow,Arial,sans-serif;font-weight:800;text-transform:uppercase;font-size:18px;min-width:190px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;text-transform:uppercase;color:var(--muted)}
+.day{min-height:120px;background:var(--panel);border:1px solid var(--line);padding:6px;border-radius:4px}
+.day.today{outline:2px solid var(--red);outline-offset:-2px}
+.day.out{opacity:.35}
+.day-head{display:flex;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--muted);margin-bottom:4px}
+.chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;line-height:1.2;padding:3px 5px;margin:3px 0;border-radius:2px;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.chip.eph{background:transparent!important;color:var(--ink);border:1px dashed var(--muted);font-style:italic}
+.unscheduled{display:flex;gap:7px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);padding:7px 9px;border-radius:20px;font-size:11px;cursor:pointer}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.week-day{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-height:230px;padding:8px}
+.week-day h4{margin:0 0 8px;font-family:Arial Narrow,Arial,sans-serif;text-transform:uppercase;font-size:12px}
+.week-card{border:1px solid var(--line);border-left:4px solid var(--ink);padding:7px;margin-bottom:7px;background:#fffdf7;font-size:11px;border-radius:3px}
+.topic-layout{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}
+.topic-card{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:var(--radius)}
+.topic-card .top{display:flex;justify-content:space-between;gap:8px}
+.topic-card h3{font-size:15px;margin:0 0 4px}
+.topic-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.series-card{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:var(--radius)}
+.progress{height:7px;background:#ddd7ca;margin:8px 0;border-radius:10px;overflow:hidden}
+.progress > div{height:100%;background:var(--teal)}
+.kanban{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}
+.kcol{background:rgba(23,23,19,.03);border:1px solid var(--line);padding:7px;border-radius:4px;min-height:220px}
+.kcol h4{font-family:Arial Narrow,Arial,sans-serif;text-transform:uppercase;font-size:11px;margin:3px 3px 9px;color:var(--muted)}
+.kcard{background:var(--panel);border:1px solid var(--line);padding:8px;margin-bottom:7px;border-radius:4px;font-size:11px;cursor:pointer}
+.search{min-width:240px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(23,23,19,.58);z-index:100;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border:2px solid var(--ink);box-shadow:7px 7px 0 rgba(23,23,19,.25);width:min(720px,100%);padding:18px;border-radius:4px}
+.modal h3{margin:0 0 14px;font-family:Arial Narrow,Arial,sans-serif;text-transform:uppercase}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:10px}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label{font-size:11px;border:1px solid var(--line);padding:5px 7px;background:var(--panel);border-radius:3px}
+.modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:13px}
+.right{display:flex;gap:8px}
+.note{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--muted);margin-top:16px}
+@media(max-width:1000px){.two,.three,.topic-layout{grid-template-columns:1fr}.cards-4,.cards-3{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:1fr}.calendar{min-width:760px}.calendar-wrap{overflow-x:auto}}
+@media(max-width:620px){.cards-4,.cards-3{grid-template-columns:1fr}.brand{align-items:start}.today{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.app{padding:14px}.tabs{padding:0 12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div><div class="kicker">Planificación · agenda · producción</div><h1>Agenda Editorial</h1></div>
+    <div class="today" id="todayLabel"></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="inicio">Inicio</button>
+    <button class="tab" data-view="mes">Mes</button>
+    <button class="tab" data-view="semana">Semana</button>
+    <button class="tab" data-view="temas">Banco de temas</button>
+    <button class="tab" data-view="series">Series / campañas</button>
+    <button class="tab" data-view="produccion">Producción</button>
+    <button class="tab" data-view="archivo">Archivo</button>
+  </nav>
+</header>
+
+<main class="app">
+  <div class="toolbar">
+    <div class="toolbar-left filters" id="globalFilters"></div>
+    <div class="toolbar-right">
+      <button class="btn secondary" id="btnNewTopic">+ Tema</button>
+      <button class="btn" id="btnNewPost">+ Publicación</button>
+      <button class="btn ghost" id="btnData">Datos</button>
+    </div>
+  </div>
+  <section id="view-inicio"></section>
+  <section id="view-mes" style="display:none"></section>
+  <section id="view-semana" style="display:none"></section>
+  <section id="view-temas" style="display:none"></section>
+  <section id="view-series" style="display:none"></section>
+  <section id="view-produccion" style="display:none"></section>
+  <section id="view-archivo" style="display:none"></section>
+</main>
+
+<!-- PUBLICACION -->
+<div class="overlay" id="postOverlay"><div class="modal">
+  <h3 id="postModalTitle">Nueva publicación</h3>
+  <input type="hidden" id="postId">
+  <div class="fields">
+    <div class="field full"><label>Título</label><input id="postTitle" placeholder="Ej: ¿Por qué nos endeudamos para comer?"></div>
+    <div class="field"><label>Formato</label><select id="postFormat"></select></div>
+    <div class="field"><label>Estado</label><select id="postStatus"></select></div>
+    <div class="field"><label>Prioridad</label><select id="postPriority"></select></div>
+    <div class="field"><label>Responsable</label><input id="postOwner" placeholder="Nombre / equipo"></div>
+    <div class="field"><label>Origen editorial</label><select id="postOrigin"></select></div>
+    <div class="field"><label>Serie / campaña</label><select id="postSeries"></select></div>
+    <div class="field"><label>Fecha exacta</label><input type="date" id="postDate"></div>
+    <div class="field"><label>Planificada para el mes</label><input type="month" id="postMonth"></div>
+    <div class="field"><label>Planificada para la semana</label><input type="date" id="postWeek" title="Elegí cualquier día de esa semana"></div>
+    <div class="field full"><label>Redes</label><div class="checks" id="networkChecks"></div></div>
+    <div class="field full"><label>Enfoque / hipótesis</label><textarea id="postAngle" placeholder="Qué queremos contar y desde qué enfoque..."></textarea></div>
+    <div class="field"><label>Link al guión / Doc</label><input id="postScriptLink" placeholder="https://..."></div>
+    <div class="field"><label>Link a materiales / Drive / Canva</label><input id="postAssetsLink" placeholder="https://..."></div>
+    <div class="field full"><label>Notas</label><textarea id="postNotes" placeholder="Datos a confirmar, observaciones, pendientes..."></textarea></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn danger" id="deletePost" style="display:none">Eliminar</button>
+    <div class="right"><button class="btn secondary" data-close="postOverlay">Cancelar</button><button class="btn" id="savePost">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- TEMA -->
+<div class="overlay" id="topicOverlay"><div class="modal">
+  <h3 id="topicModalTitle">Nuevo tema</h3>
+  <input type="hidden" id="topicId">
+  <div class="fields">
+    <div class="field full"><label>Tema</label><input id="topicTitle" placeholder="Ej: Endeudamiento popular"></div>
+    <div class="field"><label>Categoría</label><select id="topicCategory"></select></div>
+    <div class="field"><label>Prioridad</label><select id="topicPriority"></select></div>
+    <div class="field"><label>Planificar para mes</label><input type="month" id="topicMonth"></div>
+    <div class="field"><label>Planificar para semana</label><input type="date" id="topicWeek"></div>
+    <div class="field full"><label>Notas / por qué nos interesa</label><textarea id="topicNotes"></textarea></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn danger" id="deleteTopic" style="display:none">Eliminar</button>
+    <div class="right"><button class="btn secondary" data-close="topicOverlay">Cancelar</button><button class="btn" id="saveTopic">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- SERIE -->
+<div class="overlay" id="seriesOverlay"><div class="modal">
+  <h3 id="seriesModalTitle">Nueva serie / campaña</h3>
+  <input type="hidden" id="seriesId">
+  <div class="fields">
+    <div class="field full"><label>Nombre</label><input id="seriesName"></div>
+    <div class="field"><label>Tipo</label><select id="seriesType"><option>Serie</option><option>Campaña</option><option>Tema permanente</option></select></div>
+    <div class="field"><label>Período</label><input id="seriesPeriod" placeholder="Ej: Agosto–Septiembre 2026"></div>
+    <div class="field full"><label>Objetivo / lineamiento</label><textarea id="seriesDesc"></textarea></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn danger" id="deleteSeries" style="display:none">Eliminar</button>
+    <div class="right"><button class="btn secondary" data-close="seriesOverlay">Cancelar</button><button class="btn" id="saveSeries">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- EFEMERIDE -->
+<div class="overlay" id="ephOverlay"><div class="modal">
+  <h3>Efeméride / fecha fija</h3>
+  <input type="hidden" id="ephId">
+  <div class="fields">
+    <div class="field"><label>Fecha</label><input type="date" id="ephDate"></div>
+    <div class="field"><label>Tipo</label><select id="ephType"><option>Efeméride propia</option><option>Efeméride nacional</option><option>Evento previsto</option><option>Fecha política</option></select></div>
+    <div class="field full"><label>Descripción</label><input id="ephLabel"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn danger" id="deleteEph" style="display:none">Eliminar</button>
+    <div class="right"><button class="btn secondary" data-close="ephOverlay">Cancelar</button><button class="btn" id="saveEph">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- DATOS -->
+<div class="overlay" id="dataOverlay"><div class="modal">
+  <h3>Datos / respaldo</h3>
+  <p style="font-size:13px">La agenda se guarda en este navegador. Podés exportar un respaldo JSON o importar uno existente.</p>
+  <div class="right" style="justify-content:flex-start;flex-wrap:wrap">
+    <button class="btn" id="exportData">Exportar JSON</button>
+    <label class="btn secondary" style="cursor:pointer">Importar JSON<input type="file" id="importData" accept=".json,application/json" style="display:none"></label>
+    <button class="btn ghost" id="loadDemo">Cargar ejemplo</button>
+  </div>
+  <div class="note">Si usás el archivo en otra computadora o navegador, exportá/importá el JSON para trasladar la agenda.</div>
+  <div class="modal-actions"><div></div><button class="btn secondary" data-close="dataOverlay">Cerrar</button></div>
+</div></div>
+
+<script>
+(() => {
+"use strict";
+const FORMATS=[
+{id:"reel",label:"Reel",color:"var(--red)"},{id:"carrusel",label:"Carrusel",color:"var(--orange)"},
+{id:"video",label:"Video",color:"var(--teal)"},{id:"placa",label:"Placa / flyer",color:"var(--olive)"},
+{id:"historia",label:"Historia",color:"var(--plum)"},{id:"cobertura",label:"Cobertura",color:"var(--blue)"},
+{id:"nota",label:"Nota / texto",color:"#6f6658"}];
+const STATUSES=["idea","investigacion","guion","produccion","revision","listo","programado","publicado"];
+const STATUS_LABEL={idea:"Idea",investigacion:"Investigación",guion:"Guión",produccion:"Producción",revision:"Revisión",listo:"Listo",programado:"Programado",publicado:"Publicado"};
+const PRIORITIES=["Alta","Media","Baja"];
+const NETWORKS=["Instagram","Facebook","TikTok","X","WhatsApp","Telegram","YouTube"];
+const ORIGINS=["Coyuntura","Planificado","Efeméride","Formación","Internacional","Partido","Campaña","Otro"];
+const CATEGORIES=["Coyuntura","Formación","Efeméride","Historia","Internacional","Partido","Campaña","Economía","Otro"];
+const KEY="agenda_editorial_v2";
+const DOW=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+let state={posts:[],topics:[],series:[],ephemerides:[],view:"inicio",month:new Date(),weekStart:startOfWeek(new Date()),filters:{format:"",status:"",owner:"",series:""}};
+
+function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function pad(n){return String(n).padStart(2,"0")}
+function fmt(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function parse(s){if(!s)return null;let[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
+function monthKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}`}
+function startOfWeek(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());let k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
+function weekKeyFromDate(s){let d=parse(s);return d?fmt(startOfWeek(d)):""}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatInfo(id){return FORMATS.find(x=>x.id===id)||FORMATS[0]}
+function save(){localStorage.setItem(KEY,JSON.stringify({posts:state.posts,topics:state.topics,series:state.series,ephemerides:state.ephemerides}))}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(d){state.posts=d.posts||[];state.topics=d.topics||[];state.series=d.series||[];state.ephemerides=d.ephemerides||[]}
+  }catch(e){}
+  renderAll();
+}
+function matches(p){
+  const f=state.filters;
+  if(f.format&&p.format!==f.format)return false;
+  if(f.status&&p.status!==f.status)return false;
+  if(f.owner&&!String(p.owner||"").toLowerCase().includes(f.owner.toLowerCase()))return false;
+  if(f.series&&p.seriesId!==f.series)return false;
+  return true;
+}
+function setView(v){state.view=v;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===v));["inicio","mes","semana","temas","series","produccion","archivo"].forEach(x=>document.getElementById("view-"+x).style.display=x===v?"":"none");renderCurrent()}
+function renderCurrent(){({inicio:renderInicio,mes:renderMes,semana:renderSemana,temas:renderTemas,series:renderSeries,produccion:renderProduccion,archivo:renderArchivo}[state.view])()}
+function renderAll(){renderFilters();renderCurrent()}
+
+function renderFilters(){
+  const seriesOpts=state.series.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  document.getElementById("globalFilters").innerHTML=
+   `<select class="filter" id="ff"><option value="">Formato: todos</option>${FORMATS.map(x=>`<option value="${x.id}">${x.label}</option>`).join("")}</select>
+    <select class="filter" id="fs"><option value="">Estado: todos</option>${STATUSES.map(x=>`<option value="${x}">${STATUS_LABEL[x]}</option>`).join("")}</select>
+    <select class="filter" id="fser"><option value="">Serie: todas</option>${seriesOpts}</select>
+    <input class="filter" id="fowner" placeholder="Responsable..." value="${esc(state.filters.owner)}">`;
+  ff.value=state.filters.format; fs.value=state.filters.status; fser.value=state.filters.series;
+  ff.onchange=e=>{state.filters.format=e.target.value;renderCurrent()};fs.onchange=e=>{state.filters.status=e.target.value;renderCurrent()};
+  fser.onchange=e=>{state.filters.series=e.target.value;renderCurrent()};fowner.oninput=e=>{state.filters.owner=e.target.value;renderCurrent()};
+}
+function postItem(p){
+  const fi=formatInfo(p.format), ser=state.series.find(s=>s.id===p.seriesId);
+  return `<div class="item" style="border-left-color:${fi.color}">
+   <div class="item-main"><div class="item-title">${esc(p.title)}</div>
+   <div class="meta"><span>${fi.label}</span><span>${STATUS_LABEL[p.status]||p.status}</span>${p.date?`<span>${p.date}</span>`:""}${p.owner?`<span>${esc(p.owner)}</span>`:""}${ser?`<span>${esc(ser.name)}</span>`:""}</div></div>
+   <button class="btn secondary small" data-edit-post="${p.id}">Editar</button></div>`;
+}
+function bindPostEdits(root=document){root.querySelectorAll("[data-edit-post]").forEach(b=>b.onclick=()=>openPost(b.dataset.editPost))}
+
+function renderInicio(){
+  const el=document.getElementById("view-inicio"), today=fmt(new Date()), seven=new Date();seven.setDate(seven.getDate()+7);
+  const upcoming=state.posts.filter(p=>p.date&&p.date>=today&&p.date<=fmt(seven)&&p.status!=="publicado"&&matches(p)).sort((a,b)=>a.date.localeCompare(b.date));
+  const ready=state.posts.filter(p=>["listo","programado"].includes(p.status)&&matches(p)).length;
+  const active=state.posts.filter(p=>!["publicado","idea"].includes(p.status)&&matches(p)).length;
+  const unscheduled=state.topics.filter(t=>!t.plannedMonth&&!t.plannedWeek).length;
+  const month=monthKey(new Date());
+  const monthPosts=state.posts.filter(p=>(p.date||"").slice(0,7)===month||p.plannedMonth===month).length;
+  let alerts=[];
+  state.posts.forEach(p=>{
+    if(!p.date||p.status==="publicado")return;
+    const days=Math.round((parse(p.date)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/86400000);
+    if(days<=1&&!["listo","programado"].includes(p.status))alerts.push(`“${p.title}” sale ${days<0?"con atraso":days===0?"hoy":"mañana"} y está en ${STATUS_LABEL[p.status]}.`);
+    if(!p.owner&&days<=3)alerts.push(`“${p.title}” está próxima y no tiene responsable.`);
+  });
+  el.innerHTML=
+   `<div class="grid cards-4">
+     <div class="stat"><div class="n">${monthPosts}</div><div class="l">Previstas este mes</div></div>
+     <div class="stat"><div class="n">${active}</div><div class="l">En producción</div></div>
+     <div class="stat"><div class="n">${ready}</div><div class="l">Listas / programadas</div></div>
+     <div class="stat"><div class="n">${unscheduled}</div><div class="l">Temas sin ubicar</div></div>
+   </div><br>
+   <div class="two">
+    <div class="panel"><h2 class="section-title">Próximos 7 días</h2>${upcoming.length?`<div class="list">${upcoming.map(postItem).join("")}</div>`:`<div class="empty">No hay publicaciones fechadas para los próximos 7 días.</div>`}</div>
+    <div>
+      <div class="panel"><h2 class="section-title">Atención</h2>${alerts.length?alerts.slice(0,6).map((a,i)=>`<div class="alert ${i<2?"danger":""}">${esc(a)}</div>`).join(""):`<div class="empty">Sin alertas críticas.</div>`}</div><br>
+      <div class="panel"><h2 class="section-title">Captura rápida</h2><div class="quick-add"><input id="quickTopic" placeholder="Anotar un tema..."><button class="btn" id="quickTopicBtn">Guardar</button></div></div>
+    </div>
+   </div><br>
+   <div class="two">
+    <div class="panel"><h2 class="section-title">Próximas fechas fijas</h2>${renderUpcomingEph()}</div>
+    <div class="panel"><h2 class="section-title">Temas sin ubicar</h2>${renderTopicMini(state.topics.filter(t=>!t.plannedMonth&&!t.plannedWeek).slice(0,8))}</div>
+   </div>`;
+  bindPostEdits(el);
+  quickTopicBtn.onclick=()=>{let v=quickTopic.value.trim();if(!v)return;state.topics.push({id:uid(),title:v,category:"Coyuntura",priority:"Media",notes:"",plannedMonth:"",plannedWeek:""});save();renderInicio()}
+}
+function renderUpcomingEph(){
+  const today=fmt(new Date());
+  const arr=state.ephemerides.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+  return arr.length?`<div class="list">${arr.map(e=>`<div class="item"><div><div class="item-title">${esc(e.label)}</div><div class="meta"><span>${e.date}</span><span>${esc(e.type||"Efeméride")}</span></div></div><button class="btn secondary small" data-edit-eph="${e.id}">Editar</button></div>`).join("")}</div>`:`<div class="empty">No hay fechas cargadas.</div>`;
+}
+function renderTopicMini(arr){return arr.length?`<div class="list">${arr.map(t=>`<div class="item"><div><div class="item-title">${esc(t.title)}</div><div class="meta"><span>${esc(t.category)}</span><span>${esc(t.priority)}</span></div></div></div>`).join("")}</div>`:`<div class="empty">No hay temas pendientes.</div>`}
+
+function renderMes(){
+  const el=document.getElementById("view-mes"), d=state.month, y=d.getFullYear(), m=d.getMonth(), mk=monthKey(d);
+  const label=d.toLocaleDateString("es-AR",{month:"long",year:"numeric"});
+  const first=new Date(y,m,1), off=(first.getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), prev=new Date(y,m,0).getDate();
+  let cal=`<div class="calendar">`+DOW.map(x=>`<div class="dow">${x}</div>`).join("");
+  const cells=Math.ceil((off+dim)/7)*7,today=fmt(new Date());
+  for(let i=0;i<cells;i++){
+    let dn,cd,out=false;
+    if(i<off){dn=prev-off+i+1;cd=fmt(new Date(y,m-1,dn));out=true}
+    else if(i>=off+dim){dn=i-off-dim+1;cd=fmt(new Date(y,m+1,dn));out=true}
+    else{dn=i-off+1;cd=fmt(new Date(y,m,dn))}
+    const eph=state.ephemerides.filter(e=>e.date===cd);
+    const posts=state.posts.filter(p=>p.date===cd&&matches(p));
+    cal+=`<div class="day ${out?"out":""} ${cd===today?"today":""}" data-day="${cd}"><div class="day-head"><span>${dn}</span><button class="btn ghost small" data-add-day="${cd}">+</button></div>
+    ${eph.map(e=>`<div class="chip eph" data-edit-eph="${e.id}">${esc(e.label)}</div>`).join("")}
+    ${posts.slice(0,5).map(p=>`<div class="chip" data-edit-post="${p.id}" style="background:${formatInfo(p.format).color}">${esc(p.title)}</div>`).join("")}${posts.length>5?`<div class="meta">+${posts.length-5} más</div>`:""}</div>`
+  }
+  cal+="</div>";
+  const unplaced=state.posts.filter(p=>p.plannedMonth===mk&&!p.date&&matches(p));
+  const monthTopics=state.topics.filter(t=>t.plannedMonth===mk&&!t.plannedWeek);
+  el.innerHTML=
+   `<div class="cal-nav"><button class="btn secondary small" id="prevM">‹</button><div class="cal-label">${esc(label)}</div><button class="btn secondary small" id="nextM">›</button><button class="btn ghost small" id="nowM">Hoy</button><button class="btn secondary small" id="addEphBtn">+ Fecha fija</button></div>
+    <div class="two"><div>
+      <div class="panel"><h2 class="section-title">Agenda mensual</h2><div class="calendar-wrap">${cal}</div></div>
+    </div><div>
+      <div class="panel"><h2 class="section-title">Previstas este mes · sin día</h2>${unplaced.length?`<div class="list">${unplaced.map(postItem).join("")}</div>`:`<div class="empty">No hay publicaciones sin día.</div>`}</div><br>
+      <div class="panel"><h2 class="section-title">Temas para este mes</h2>${monthTopics.length?monthTopics.map(t=>topicCompact(t)).join(""):`<div class="empty">No hay temas mensuales pendientes.</div>`}</div>
+    </div></div>`;
+  prevM.onclick=()=>{state.month=new Date(y,m-1,1);renderMes()};nextM.onclick=()=>{state.month=new Date(y,m+1,1);renderMes()};nowM.onclick=()=>{state.month=new Date();renderMes()};addEphBtn.onclick=()=>openEph(null,fmt(new Date(y,m,1)));
+  el.querySelectorAll("[data-add-day]").forEach(b=>b.onclick=e=>{e.stopPropagation();openPost(null,{date:b.dataset.addDay,plannedMonth:b.dataset.addDay.slice(0,7)})});
+  bindPostEdits(el);bindEphEdits(el);bindTopicCompact(el);
+}
+
+function renderSemana(){
+  const el=document.getElementById("view-semana"), ws=state.weekStart, we=new Date(ws);we.setDate(we.getDate()+6), wk=fmt(ws);
+  let days="";
+  for(let i=0;i<7;i++){
+    let d=new Date(ws);d.setDate(ws.getDate()+i);let ds=fmt(d);
+    let posts=state.posts.filter(p=>p.date===ds&&matches(p));
+    let eph=state.ephemerides.filter(e=>e.date===ds);
+    days+=`<div class="week-day"><h4>${DOW[i]} ${d.getDate()}/${d.getMonth()+1}</h4>${eph.map(e=>`<div class="chip eph" data-edit-eph="${e.id}">${esc(e.label)}</div>`).join("")}
+    ${posts.map(p=>`<div class="week-card" style="border-left-color:${formatInfo(p.format).color}" data-edit-post="${p.id}"><strong>${esc(p.title)}</strong><div class="meta"><span>${formatInfo(p.format).label}</span><span>${STATUS_LABEL[p.status]}</span></div></div>`).join("")}
+    <button class="btn ghost small" data-add-week-day="${ds}">+ agregar</button></div>`
+  }
+  const unplaced=state.posts.filter(p=>p.plannedWeek===wk&&!p.date&&matches(p));
+  const topics=state.topics.filter(t=>t.plannedWeek===wk);
+  el.innerHTML=
+   `<div class="week-nav"><button class="btn secondary small" id="prevW">‹</button><div class="cal-label">${ws.toLocaleDateString("es-AR",{day:"numeric",month:"short"})} — ${we.toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</div><button class="btn secondary small" id="nextW">›</button><button class="btn ghost small" id="nowW">Esta semana</button></div>
+    <div class="panel"><h2 class="section-title">Agenda semanal</h2><div class="week-grid">${days}</div></div><br>
+    <div class="two"><div class="panel"><h2 class="section-title">Esta semana · sin día</h2>${unplaced.length?`<div class="list">${unplaced.map(postItem).join("")}</div>`:`<div class="empty">Nada esperando ubicación.</div>`}</div>
+    <div class="panel"><h2 class="section-title">Temas disponibles esta semana</h2>${topics.length?topics.map(t=>topicCompact(t)).join(""):`<div class="empty">No hay temas asignados a esta semana.</div>`}</div></div>`;
+  prevW.onclick=()=>{let d=new Date(ws);d.setDate(d.getDate()-7);state.weekStart=d;renderSemana()};nextW.onclick=()=>{let d=new Date(ws);d.setDate(d.getDate()+7);state.weekStart=d;renderSemana()};nowW.onclick=()=>{state.weekStart=startOfWeek(new Date());renderSemana()};
+  el.querySelectorAll("[data-add-week-day]").forEach(b=>b.onclick=()=>openPost(null,{date:b.dataset.addWeekDay,plannedMonth:b.dataset.addWeekDay.slice(0,7),plannedWeek:wk}));
+  bindPostEdits(el);bindEphEdits(el);bindTopicCompact(el);
+}
+
+function topicCompact(t){return `<div class="item"><div class="item-main"><div class="item-title">${esc(t.title)}</div><div class="meta"><span>${esc(t.category)}</span><span>${esc(t.priority)}</span></div></div><div><button class="btn small" data-topic-to-post="${t.id}">→ Publicación</button></div></div>`}
+function bindTopicCompact(root){root.querySelectorAll("[data-topic-to-post]").forEach(b=>b.onclick=()=>convertTopic(b.dataset.topicToPost))}
+
+function renderTemas(){
+  const el=document.getElementById("view-temas");
+  const backlog=state.topics.filter(t=>!t.plannedMonth&&!t.plannedWeek), planned=state.topics.filter(t=>t.plannedMonth||t.plannedWeek);
+  el.innerHTML=
+   `<div class="topic-layout"><div class="panel"><h2 class="section-title">Banco de temas</h2>
+    <div class="quick-add"><input id="topicQuick2" placeholder="Agregar tema rápido..."><button class="btn" id="topicQuick2Btn">Agregar</button></div><br>
+    ${backlog.length?`<div class="grid cards-3">${backlog.map(topicCard).join("")}</div>`:`<div class="empty">El banco está vacío.</div>`}
+   </div><div class="panel"><h2 class="section-title">Ya planificados</h2>${planned.length?`<div class="list">${planned.map(t=>topicCompact(t)).join("")}</div>`:`<div class="empty">Todavía no planificaste temas.</div>`}</div></div>`;
+  topicQuick2Btn.onclick=()=>{let v=topicQuick2.value.trim();if(!v)return;state.topics.push({id:uid(),title:v,category:"Coyuntura",priority:"Media",notes:"",plannedMonth:"",plannedWeek:""});save();renderTemas()};
+  bindTopicCards(el);bindTopicCompact(el);
+}
+function topicCard(t){return `<div class="topic-card"><div class="top"><div><h3>${esc(t.title)}</h3><div class="meta"><span>${esc(t.category)}</span><span>${esc(t.priority)}</span></div></div><span class="badge">${esc(t.priority)}</span></div>${t.notes?`<p style="font-size:12px;color:var(--muted)">${esc(t.notes)}</p>`:""}<div class="topic-actions"><button class="btn small" data-topic-to-post="${t.id}">→ Publicación</button><button class="btn secondary small" data-edit-topic="${t.id}">Editar</button><button class="btn ghost small" data-plan-month="${t.id}">Este mes</button><button class="btn ghost small" data-plan-week="${t.id}">Esta semana</button></div></div>`}
+function bindTopicCards(root){
+ root.querySelectorAll("[data-edit-topic]").forEach(b=>b.onclick=()=>openTopic(b.dataset.editTopic));
+ root.querySelectorAll("[data-topic-to-post]").forEach(b=>b.onclick=()=>convertTopic(b.dataset.topicToPost));
+ root.querySelectorAll("[data-plan-month]").forEach(b=>b.onclick=()=>{let t=state.topics.find(x=>x.id===b.dataset.planMonth);t.plannedMonth=monthKey(new Date());save();renderTemas()});
+ root.querySelectorAll("[data-plan-week]").forEach(b=>b.onclick=()=>{let t=state.topics.find(x=>x.id===b.dataset.planWeek);t.plannedWeek=fmt(startOfWeek(new Date()));t.plannedMonth=monthKey(new Date());save();renderTemas()});
+}
+function convertTopic(id){
+ const t=state.topics.find(x=>x.id===id);if(!t)return;
+ openPost(null,{title:t.title,priority:t.priority,origin:t.category==="Coyuntura"?"Coyuntura":"Planificado",plannedMonth:t.plannedMonth,plannedWeek:t.plannedWeek,notes:t.notes,sourceTopicId:t.id});
+}
+
+function renderSeries(){
+  const el=document.getElementById("view-series");
+  el.innerHTML=`<div style="margin-bottom:12px"><button class="btn" id="newSeries">+ Nueva serie / campaña</button></div>`+
+  (state.series.length?`<div class="grid cards-3">${state.series.map(s=>{
+    const items=state.posts.filter(p=>p.seriesId===s.id),pub=items.filter(p=>p.status==="publicado").length,pc=items.length?Math.round(pub/items.length*100):0;
+    return `<div class="series-card"><div class="meta"><span>${esc(s.type)}</span><span>${esc(s.period||"")}</span></div><h3 style="margin:5px 0">${esc(s.name)}</h3><p style="font-size:12px;color:var(--muted)">${esc(s.description||"")}</p><div class="progress"><div style="width:${pc}%"></div></div><div class="meta"><span>${pub}/${items.length} publicadas</span><span>${pc}%</span></div><div class="topic-actions"><button class="btn small" data-series-add="${s.id}">+ Pieza</button><button class="btn secondary small" data-series-edit="${s.id}">Editar</button></div></div>`
+  }).join("")}</div>`:`<div class="empty">Todavía no hay series o campañas.</div>`);
+  newSeries.onclick=()=>openSeries();
+  el.querySelectorAll("[data-series-add]").forEach(b=>b.onclick=()=>openPost(null,{seriesId:b.dataset.seriesAdd,origin:"Planificado"}));
+  el.querySelectorAll("[data-series-edit]").forEach(b=>b.onclick=()=>openSeries(b.dataset.seriesEdit));
+}
+
+function renderProduccion(){
+  const el=document.getElementById("view-produccion");
+  let h=`<h2 class="section-title">Tablero de producción</h2><div class="kanban">`;
+  STATUSES.filter(s=>s!=="publicado").forEach(st=>{
+    const items=state.posts.filter(p=>p.status===st&&matches(p));
+    h+=`<div class="kcol"><h4>${STATUS_LABEL[st]} (${items.length})</h4>${items.map(p=>`<div class="kcard" data-edit-post="${p.id}" style="border-left:4px solid ${formatInfo(p.format).color}"><strong>${esc(p.title)}</strong><div class="meta"><span>${formatInfo(p.format).label}</span>${p.date?`<span>${p.date}</span>`:""}${p.owner?`<span>${esc(p.owner)}</span>`:""}</div></div>`).join("")}</div>`
+  });
+  h+="</div>";el.innerHTML=h;bindPostEdits(el);
+}
+
+function renderArchivo(){
+ const el=document.getElementById("view-archivo");
+ const pubs=state.posts.filter(p=>p.status==="publicado").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ el.innerHTML=`<div class="toolbar"><h2 class="section-title" style="flex:1">Archivo publicado</h2><input class="search" id="archiveSearch" placeholder="Buscar por tema, responsable, serie..."></div><div id="archiveList">${archiveHTML(pubs)}</div>`;
+ archiveSearch.oninput=()=>{let q=archiveSearch.value.toLowerCase();let arr=pubs.filter(p=>JSON.stringify(p).toLowerCase().includes(q));archiveList.innerHTML=archiveHTML(arr);bindPostEdits(archiveList)};
+ bindPostEdits(el);
+}
+function archiveHTML(arr){return arr.length?`<div class="list">${arr.map(postItem).join("")}</div>`:`<div class="empty">No hay publicaciones archivadas.</div>`}
+
+function fillPostSelects(){
+ postFormat.innerHTML=FORMATS.map(x=>`<option value="${x.id}">${x.label}</option>`).join("");
+ postStatus.innerHTML=STATUSES.map(x=>`<option value="${x}">${STATUS_LABEL[x]}</option>`).join("");
+ postPriority.innerHTML=PRIORITIES.map(x=>`<option>${x}</option>`).join("");
+ postOrigin.innerHTML=ORIGINS.map(x=>`<option>${x}</option>`).join("");
+ postSeries.innerHTML=`<option value="">— Sin serie —</option>`+state.series.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+ networkChecks.innerHTML=NETWORKS.map(n=>`<label><input type="checkbox" value="${n}"> ${n}</label>`).join("");
+}
+function openPost(id=null,preset={}){
+ fillPostSelects();
+ const p=id?state.posts.find(x=>x.id===id):null,d=p||preset;
+ postModalTitle.textContent=p?"Editar publicación":"Nueva publicación";postId.value=p?.id||"";
+ postTitle.value=d.title||"";postFormat.value=d.format||"reel";postStatus.value=d.status||"idea";postPriority.value=d.priority||"Media";postOwner.value=d.owner||"";
+ postOrigin.value=d.origin||"Planificado";postSeries.value=d.seriesId||"";postDate.value=d.date||"";postMonth.value=d.plannedMonth||"";postWeek.value=d.plannedWeek||"";
+ postAngle.value=d.angle||"";postScriptLink.value=d.scriptLink||"";postAssetsLink.value=d.assetsLink||"";postNotes.value=d.notes||"";
+ networkChecks.querySelectorAll("input").forEach(c=>c.checked=(d.networks||["Instagram"]).includes(c.value));
+ deletePost.style.display=p?"":"none";postOverlay.classList.add("open");postOverlay.dataset.sourceTopicId=d.sourceTopicId||"";
+}
+function savePostFn(){
+ let title=postTitle.value.trim();if(!title){alert("Falta el título.");return}
+ let week=postWeek.value?weekKeyFromDate(postWeek.value):"";
+ let data={title,format:postFormat.value,status:postStatus.value,priority:postPriority.value,owner:postOwner.value.trim(),origin:postOrigin.value,seriesId:postSeries.value,date:postDate.value,plannedMonth:postMonth.value||(postDate.value?postDate.value.slice(0,7):""),plannedWeek:week||(postDate.value?weekKeyFromDate(postDate.value):""),networks:[...networkChecks.querySelectorAll("input:checked")].map(x=>x.value),angle:postAngle.value,scriptLink:postScriptLink.value,assetsLink:postAssetsLink.value,notes:postNotes.value};
+ if(postId.value){Object.assign(state.posts.find(x=>x.id===postId.value),data)}
+ else{data.id=uid();state.posts.push(data);let sid=postOverlay.dataset.sourceTopicId;if(sid)state.topics=state.topics.filter(t=>t.id!==sid)}
+ save();postOverlay.classList.remove("open");renderAll();
+}
+function openTopic(id=null){
+ const t=id?state.topics.find(x=>x.id===id):null;topicModalTitle.textContent=t?"Editar tema":"Nuevo tema";topicId.value=t?.id||"";
+ topicCategory.innerHTML=CATEGORIES.map(x=>`<option>${x}</option>`).join("");topicPriority.innerHTML=PRIORITIES.map(x=>`<option>${x}</option>`).join("");
+ topicTitle.value=t?.title||"";topicCategory.value=t?.category||"Coyuntura";topicPriority.value=t?.priority||"Media";topicMonth.value=t?.plannedMonth||"";topicWeek.value=t?.plannedWeek||"";topicNotes.value=t?.notes||"";deleteTopic.style.display=t?"":"none";topicOverlay.classList.add("open")
+}
+function saveTopicFn(){let title=topicTitle.value.trim();if(!title){alert("Falta el tema.");return}let d={title,category:topicCategory.value,priority:topicPriority.value,plannedMonth:topicMonth.value,plannedWeek:topicWeek.value?weekKeyFromDate(topicWeek.value):"",notes:topicNotes.value};if(topicId.value)Object.assign(state.topics.find(x=>x.id===topicId.value),d);else{d.id=uid();state.topics.push(d)}save();topicOverlay.classList.remove("open");renderAll()}
+function openSeries(id=null){const s=id?state.series.find(x=>x.id===id):null;seriesModalTitle.textContent=s?"Editar serie / campaña":"Nueva serie / campaña";seriesId.value=s?.id||"";seriesName.value=s?.name||"";seriesType.value=s?.type||"Serie";seriesPeriod.value=s?.period||"";seriesDesc.value=s?.description||"";deleteSeries.style.display=s?"":"none";seriesOverlay.classList.add("open")}
+function saveSeriesFn(){let name=seriesName.value.trim();if(!name){alert("Falta el nombre.");return}let d={name,type:seriesType.value,period:seriesPeriod.value,description:seriesDesc.value};if(seriesId.value)Object.assign(state.series.find(x=>x.id===seriesId.value),d);else{d.id=uid();state.series.push(d)}save();seriesOverlay.classList.remove("open");renderAll()}
+function openEph(id=null,date=""){let e=id?state.ephemerides.find(x=>x.id===id):null;ephId.value=e?.id||"";ephDate.value=e?.date||date;ephType.value=e?.type||"Efeméride propia";ephLabel.value=e?.label||"";deleteEph.style.display=e?"":"none";ephOverlay.classList.add("open")}
+function saveEphFn(){if(!ephDate.value||!ephLabel.value.trim()){alert("Completá fecha y descripción.");return}let d={date:ephDate.value,type:ephType.value,label:ephLabel.value.trim()};if(ephId.value)Object.assign(state.ephemerides.find(x=>x.id===ephId.value),d);else{d.id=uid();state.ephemerides.push(d)}save();ephOverlay.classList.remove("open");renderAll()}
+function bindEphEdits(root){root.querySelectorAll("[data-edit-eph]").forEach(b=>b.onclick=e=>{e.stopPropagation();openEph(b.dataset.editEph)})}
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove("open"));
+document.querySelectorAll(".overlay").forEach(o=>o.onclick=e=>{if(e.target===o)o.classList.remove("open")});
+btnNewPost.onclick=()=>openPost();btnNewTopic.onclick=()=>openTopic();btnData.onclick=()=>dataOverlay.classList.add("open");
+savePost.onclick=savePostFn;saveTopic.onclick=saveTopicFn;saveSeries.onclick=saveSeriesFn;saveEph.onclick=saveEphFn;
+deletePost.onclick=()=>{if(confirm("¿Eliminar publicación?")){state.posts=state.posts.filter(x=>x.id!==postId.value);save();postOverlay.classList.remove("open");renderAll()}};
+deleteTopic.onclick=()=>{if(confirm("¿Eliminar tema?")){state.topics=state.topics.filter(x=>x.id!==topicId.value);save();topicOverlay.classList.remove("open");renderAll()}};
+deleteSeries.onclick=()=>{if(confirm("¿Eliminar serie? Las publicaciones quedan sin serie.")){let id=seriesId.value;state.series=state.series.filter(x=>x.id!==id);state.posts.forEach(p=>{if(p.seriesId===id)p.seriesId=""});save();seriesOverlay.classList.remove("open");renderAll()}};
+deleteEph.onclick=()=>{if(confirm("¿Eliminar fecha?")){state.ephemerides=state.ephemerides.filter(x=>x.id!==ephId.value);save();ephOverlay.classList.remove("open");renderAll()}};
+
+exportData.onclick=()=>{
+ const blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),posts:state.posts,topics:state.topics,series:state.series,ephemerides:state.ephemerides},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="agenda-editorial-respaldo.json";a.click();URL.revokeObjectURL(a.href);
+};
+importData.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);state.posts=d.posts||[];state.topics=d.topics||[];state.series=d.series||[];state.ephemerides=d.ephemerides||[];save();renderAll();dataOverlay.classList.remove("open")}catch(err){alert("JSON inválido.")}};r.readAsText(f)};
+loadDemo.onclick=()=>{
+ if(!confirm("¿Cargar datos de ejemplo? Se reemplazará la agenda actual."))return;
+ const m=monthKey(new Date()), ws=fmt(startOfWeek(new Date())), td=fmt(new Date()), tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+ const s1={id:uid(),name:"Tierra y soberanía",type:"Serie",period:"Agosto–Septiembre",description:"Serie de fondo sobre concentración de la tierra, renta agraria y reforma agraria."};
+ state.series=[s1];
+ state.topics=[
+  {id:uid(),title:"Reforma laboral",category:"Coyuntura",priority:"Alta",plannedMonth:"",plannedWeek:"",notes:"Seguir novedades y definir enfoque."},
+  {id:uid(),title:"¿Qué es el capitalismo?",category:"Formación",priority:"Media",plannedMonth:m,plannedWeek:"",notes:"Video de formación de fondo."},
+  {id:uid(),title:"Renta agraria",category:"Formación",priority:"Media",plannedMonth:m,plannedWeek:ws,notes:"Pieza de la serie tierra."}
+ ];
+ state.posts=[
+  {id:uid(),title:"Endeudarse para comer",format:"reel",status:"produccion",priority:"Alta",owner:"Edición",origin:"Coyuntura",seriesId:"",date:fmt(tomorrow),plannedMonth:m,plannedWeek:ws,networks:["Instagram","Facebook","TikTok"],angle:"Mostrar que el crédito financia necesidades básicas.",scriptLink:"",assetsLink:"",notes:""},
+  {id:uid(),title:"¿Quién posee la tierra?",format:"carrusel",status:"publicado",priority:"Alta",owner:"",origin:"Planificado",seriesId:s1.id,date:td,plannedMonth:m,plannedWeek:ws,networks:["Instagram","Facebook"],angle:"Concentración y extranjerización.",scriptLink:"",assetsLink:"",notes:""},
+  {id:uid(),title:"¿Qué es la renta agraria?",format:"video",status:"guion",priority:"Media",owner:"",origin:"Formación",seriesId:s1.id,date:"",plannedMonth:m,plannedWeek:ws,networks:["Instagram","TikTok","YouTube"],angle:"Explicar el concepto con Argentina como ejemplo.",scriptLink:"",assetsLink:"",notes:""}
+ ];
+ let e=new Date();e.setDate(e.getDate()+10);state.ephemerides=[{id:uid(),date:fmt(e),type:"Efeméride propia",label:"Aniversario / fecha a preparar"}];
+ save();renderAll();dataOverlay.classList.remove("open");
+};
+
+todayLabel.textContent=new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+load();
+})();
+</script>
+</body>
+</html>
